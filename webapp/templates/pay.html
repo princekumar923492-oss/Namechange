@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}Payment - STAR CRAFTS{% endblock %}
+{% block body_class %}page-app{% endblock %}
+
+{% block body %}
+<main class="wrap" style="max-width:520px;padding-top:26px;padding-bottom:40px">
+
+  <div style="text-align:center;margin-bottom:14px">
+    <div style="font-family:Orbitron;font-size:20px;letter-spacing:.04em">STAR <span class="grad">PAYMENT</span></div>
+    <div class="mut small" style="margin-top:2px">🔒 Secure UPI checkout</div>
+  </div>
+
+  <section class="card" style="text-align:center;border-color:rgba(212,175,55,.45);padding:22px 18px">
+
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+      <span class="chip">{{ 'Green Name with Likes' if order.plan == 'like' else ('Likes Upgrade' if order.plan == 'upgrade' else 'Green Name') }}</span>
+      <span class="chip chip-gold">₹{{ order.amount|int }}</span>
+    </div>
+
+    {% if order.status == 'paid' %}
+      <div style="font-size:48px;margin:20px 0 4px">✅</div>
+      <h3 style="font-family:Orbitron;margin:0 0 6px">PAID</h3>
+      <p class="mut" style="margin:0 0 16px">Your plan is active now.</p>
+      <a class="btn" style="width:100%" href="{{ url_for('dashboard') }}">Go to dashboard</a>
+
+    {% elif order.status == 'expired' %}
+      <div style="font-size:48px;margin:20px 0 4px">❌</div>
+      <h3 style="font-family:Orbitron;margin:0 0 6px">FAILED</h3>
+      <p class="mut" style="margin:0 0 16px">This QR expired. If you already paid, send a support ticket with the UTR - the webhook will still activate your plan.</p>
+      <div class="rowbtns" style="justify-content:center">
+        <a class="btn" href="{{ url_for('plans') }}">Try again</a>
+        <a class="btn ghost" href="{{ url_for('support') }}">Support</a>
+      </div>
+
+    {% else %}
+      {% if error %}
+        <div class="ffNotice" style="border-color:rgba(248,113,113,.5);color:#fda4af;text-align:left;margin-bottom:12px">{{ error }}</div>
+      {% endif %}
+
+      <div style="position:relative;display:inline-block;margin:14px auto 10px">
+        <div style="padding:8px;border-radius:20px;background:linear-gradient(135deg,rgba(232,193,90,.55),rgba(255,255,255,.08));display:inline-block">
+          <img id="qr-img" {% if session and session.qr_url %}src="{{ url_for('pay_qr', order_id=order.id) }}"{% endif %}
+               alt="UPI QR" class="pay-qr" {% if not (session and session.qr_url) %}style="display:none"{% endif %}
+               onerror="this.style.opacity='0.25';var f=document.getElementById('qr-fallback');if(f)f.style.display='block';">
+        </div>
+        <div id="qr-wait" class="ffNotice" {% if session and session.qr_url %}style="display:none"{% endif %}>Creating QR… 2-5 seconds</div>
+        <div id="qr-overlay" style="display:none;position:absolute;inset:0;border-radius:20px;background:rgba(5,5,8,.85);color:#fda4af;font-weight:900;font-size:24px;place-items:center;letter-spacing:.06em">FAILED</div>
+      </div>
+
+      <div style="font-family:Orbitron;font-size:30px;margin:6px 0 2px">₹{{ session.payable_amount if session and session.payable_amount else order.amount|int }}</div>
+      <div class="mut small">Scan with any UPI app · pay the exact amount</div>
+
+      <div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-top:16px;flex-wrap:wrap">
+        <span class="chip" id="qr-timer">--:--</span>
+        <span class="chip" id="pay-status">Waiting for payment…</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:18px">
+        <button class="btn" id="check-btn" type="button">🔄 Check payment</button>
+        <a class="btn ghost" id="save-qr" href="{{ url_for('pay_qr', order_id=order.id) }}" download>💾 Save QR</a>
+        {% if session and session.checkout_url %}
+          <a class="btn ghost" href="{{ session.checkout_url }}" target="_blank" rel="noopener">🌐 Gateway page</a>
+        {% endif %}
+      </div>
+
+      <div id="qr-fallback" class="ffNotice" style="display:none;text-align:left;margin-top:14px">
+        The QR image did not load. Open the gateway page or use the UPI app button - your plan activates automatically once the payment arrives.
+        <div class="rowbtns" style="margin-top:8px">
+          <button class="btn sm" id="qr-retry" type="button">🔄 QR retry</button>
+          {% if session and session.checkout_url %}
+            <a class="btn sm ghost" href="{{ session.checkout_url }}" target="_blank" rel="noopener">🌐 Gateway page</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="mut small" id="check-note" style="margin-top:14px">This page updates automatically once the payment arrives.</div>
+      <div class="mut small" style="margin-top:4px">Order #{{ order.id }}</div>
+    {% endif %}
+  </section>
+
+  {% if order.status == 'pending' %}
+  <section class="card" style="margin-top:14px">
+    <div class="cardHead"><h3>Kaise pay kare</h3></div>
+    <ol class="mut small" style="margin:0;padding-left:18px;line-height:2">
+      <li>QR ko UPI app (FamPay, GPay, PhonePe, Paytm) se scan karo.</li>
+      <li>Exact amount pay karo - kam/zyada mat karo, warna verify nahi hoga.</li>
+      <li>Payment auto-verify hogi (5-10 sec) - page khud aage badh jayega.</li>
+      <li>QR {{ qr_minutes }} minute ke liye valid hai - expire par FAILED dikhega.</li>
+    </ol>
+  </section>
+  {% endif %}
+
+  <div style="text-align:center;margin-top:16px" class="mut small">
+    Payment trouble? <a href="{{ url_for('support') }}">Send a support ticket</a>
+  </div>
+</main>
+
+{% if order.status == 'pending' %}
+<script>
+(function () {
+  var orderId = {{ order.id }};
+  var timerEl = document.getElementById("qr-timer");
+  var statusEl = document.getElementById("pay-status");
+  var img = document.getElementById("qr-img");
+  var overlay = document.getElementById("qr-overlay");
+  var btn = document.getElementById("check-btn");
+  var save = document.getElementById("save-qr");
+  var note = document.getElementById("check-note");
+  var left = {{ (order.expires_at - now)|int }};
+  var finished = false;
+
+  function fail() {
+    finished = true;
+    if (timerEl) timerEl.textContent = "0:00";
+    if (statusEl) statusEl.textContent = "FAILED";
+    if (overlay) overlay.style.display = "grid";
+    if (btn) btn.disabled = true;
+    if (save) save.style.opacity = "0.4";
+    if (note) note.textContent = "QR expired - refresh the page for a new QR.";
+  }
+  function tick() {
+    if (finished) return;
+    left = Math.max(0, left - 1);
+    var m = Math.floor(left / 60), s = left % 60;
+    if (timerEl) timerEl.textContent = m + ":" + (s < 10 ? "0" : "") + s;
+    if (left <= 0) { fail(); return; }
+    setTimeout(tick, 1000);
+  }
+  tick();
+
+  // Page lock: warn before leaving while the payment is still open.
+  window.addEventListener("beforeunload", function (e) {
+    if (finished) return;
+    e.preventDefault();
+    e.returnValue = "";
+  });
+
+  async function poll(manual) {
+    if (finished) return true;
+    if (manual) {
+      if (statusEl) statusEl.textContent = "Checking…";
+      if (note) note.textContent = "Checking the payment status with the gateway…";
+      if (btn) btn.disabled = true;
+    }
+    try {
+      var r = await fetch("/api/pay/" + orderId + "/status", {headers: {"Accept": "application/json"}});
+      var d = await r.json();
+      if (d.status === "paid") {
+        finished = true;
+        if (statusEl) statusEl.textContent = "PAID ✅";
+        if (note) note.textContent = "Payment received - activating your plan…";
+        window.location = "{{ url_for('dashboard') }}";
+        return true;
+      }
+      if (d.status === "expired") { fail(); return true; }
+      if (img && d.qr) {
+        var waitEl = document.getElementById("qr-wait");
+        if (waitEl) waitEl.style.display = "none";
+        img.style.display = "block";
+        img.src = d.qr + "?t=" + Date.now();
+      }
+      if (statusEl) {
+        if (d.gateway === "success") statusEl.textContent = "Payment found - confirming…";
+        else if (d.gateway === "expired") statusEl.textContent = "QR refreshed";
+        else statusEl.textContent = "Waiting for payment…";
+      }
+      if (note) {
+        if (d.error) note.textContent = "Gateway error: " + d.error;
+        else if (d.gateway === "expired") note.textContent = "The old QR expired - scan the new QR.";
+        else if (manual) note.textContent = "Payment not found yet. Pay first, then press Check again in a moment.";
+        else note.textContent = "This page updates automatically once the payment arrives.";
+      }
+    } catch (e) {
+      if (statusEl) statusEl.textContent = "Check failed";
+      if (note) note.textContent = "Network error - check your internet and try again.";
+    } finally {
+      if (btn && !finished) btn.disabled = false;
+    }
+    return false;
+  }
+  var timer = setInterval(async function () { if (await poll(false)) clearInterval(timer); }, 2500);
+  poll(false);
+  if (btn) btn.addEventListener("click", function () { poll(true); });
+  var retryBtn = document.getElementById("qr-retry");
+  if (retryBtn) retryBtn.addEventListener("click", function () {
+    var f = document.getElementById("qr-fallback");
+    if (f) f.style.display = "none";
+    if (img) {
+      img.style.opacity = "1";
+      img.style.display = "block";
+      var base = (img.getAttribute("src") || "/pay/{{ order.id }}/qr.png").split("?")[0];
+      img.src = base + "?t=" + Date.now();
+    }
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

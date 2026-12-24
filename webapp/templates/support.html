@@ -1,0 +1,81 @@
+{% extends "app_base.html" %}
+{% block title %}Support - STAR CRAFTS{% endblock %}
+
+{% block app %}
+<div class="topbar">
+  <h2>Support <span class="grad">center</span></h2>
+  <span class="sp"></span>
+  <span class="chip">{{ tickets|length }} ticket(s)</span>
+</div>
+
+<div class="dash-grid">
+  <div class="dash-main">
+    <section class="card">
+      <div class="cardHead"><h3>🎫 New ticket</h3></div>
+      <p class="hint" style="margin:0 0 12px">Payment not verified? Enter the UTR ID and submit a ticket - an admin will check it and reply. Max 3 tickets per day (resets at 4 AM).</p>
+      <form method="post" action="{{ url_for('support') }}" class="stack-form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div class="form-grid-3">
+          <div>
+            <label class="f" for="subject">Subject</label>
+            <input class="in" id="subject" name="subject" maxlength="120" placeholder="Payment not verified">
+          </div>
+          <div>
+            <label class="f" for="utr">UTR / Transaction ID</label>
+            <input class="in mono" id="utr" name="utr" maxlength="64" placeholder="428712345678">
+          </div>
+        </div>
+        <div>
+          <label class="f" for="message">Problem detail</label>
+          <textarea class="in" id="message" name="message" rows="4" maxlength="2000" required
+                    placeholder="I paid but my plan did not activate. UTR: ..."></textarea>
+        </div>
+        <div class="rowbtns">
+          <button class="btn" type="submit">📨 Submit ticket</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="cardHead"><h3>📋 Aapke tickets</h3></div>
+      {% if tickets %}
+        {% for t in tickets %}
+          <div style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <strong>#{{ t.id }} · {{ t.subject or 'Support request' }}</strong>
+              <span class="sp" style="flex:1"></span>
+              <span class="chip {{ 'pill-running' if t.status == 'open' else ('pill-stopping' if t.status == 'resolved' else 'pill-cancelled') }}">{{ t.status|upper }}</span>
+            </div>
+            <div class="mut small" style="margin-top:4px">{{ t.created_at }}{% if t.utr %} · UTR <span class="mono">{{ t.utr }}</span>{% endif %}</div>
+            <div class="small" style="margin-top:6px">{{ t.message }}</div>
+            {% if t.admin_reply %}
+              <div class="ffNotice" style="margin-top:8px"><b>Admin reply:</b> {{ t.admin_reply }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="hint">No tickets yet.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <aside class="dash-side">
+    <section class="card">
+      <div class="cardHead"><h3>🧾 Recent orders</h3></div>
+      {% if orders %}
+        {% for o in orders %}
+          <div class="kv"><span class="small">#{{ o.id }} · {{ 'Likes Upgrade' if o.plan == 'upgrade' else ('Green + Likes' if o.plan == 'like' else 'Green Name') }}</span>
+            <strong class="small">₹{{ o.amount|int }}</strong></div>
+          <div class="mut small" style="margin:-4px 0 8px">{{ o.created_at }} · {{ o.status }}</div>
+        {% endfor %}
+      {% else %}
+        <p class="hint">No orders.</p>
+      {% endif %}
+    </section>
+    <section class="card">
+      <div class="cardHead"><h3>ℹ️ Tip</h3></div>
+      <p class="hint" style="margin:0">The UTR is in your UPI app's transaction details. Writing the exact UTR resolves tickets fastest.</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

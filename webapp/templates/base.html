@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="STAR CRAFTS - upload UID/password IDs, launch Craftland match sessions and watch live bot stats and logs.">
+  <title>{% block title %}{{ site.site_name }}{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ui.css') }}?v={{ asset_version }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/STAR-extra.css') }}?v={{ asset_version }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% block fx %}<div class="bgfx"></div><div class="gridfx"></div>{% endblock %}
+  {% include "_flash.html" %}
+  {% block body %}{% endblock %}
+  <div class="toast" id="toast"></div>
+  <script src="{{ url_for('static', filename='js/fx.js') }}?v={{ asset_version }}" defer></script>
+  <script src="{{ url_for('static', filename='js/site.js') }}?v={{ asset_version }}" defer></script>
+</body>
+</html>

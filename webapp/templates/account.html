@@ -1,0 +1,51 @@
+{% extends "app_base.html" %}
+{% block title %}Account settings - STAR CRAFTS{% endblock %}
+
+{% block app %}
+<div class="topbar">
+  <h2>⚙️ Account settings</h2>
+  <span class="sp"></span>
+  <a class="btn sm ghost" href="{{ url_for('dashboard') }}">&larr; Dashboard</a>
+</div>
+
+<div class="dash-grid">
+  <div class="dash-main">
+    <section class="card">
+      <div class="cardHead"><h3>🔐 Change password</h3></div>
+      <form method="post" action="{{ url_for('account') }}" class="stack-form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div>
+          <label class="f" for="current_password">Current password</label>
+          <input class="in" id="current_password" name="current_password" type="password"
+                 autocomplete="current-password" required>
+        </div>
+        <div>
+          <label class="f" for="new_password">New password</label>
+          <input class="in" id="new_password" name="new_password" type="password"
+                 autocomplete="new-password" required minlength="8">
+        </div>
+        <div>
+          <label class="f" for="confirm_password">Confirm new password</label>
+          <input class="in" id="confirm_password" name="confirm_password" type="password"
+                 autocomplete="new-password" required minlength="8">
+        </div>
+        <div class="rowbtns">
+          <button class="btn" type="submit">Update password</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <aside class="dash-side">
+    <section class="card">
+      <div class="cardHead"><h3>👤 Profile</h3></div>
+      <div class="kv"><span>Username</span><strong>{{ current_user.username }}</strong></div>
+      <div class="kv"><span>Email</span><strong>{{ current_user.email or '—' }}</strong></div>
+      <div class="kv"><span>Status</span><span class="chip">{{ current_user.status|statuslabel }}</span></div>
+      <div class="kv"><span>Role</span><strong>{{ current_user.role|capitalize }}</strong></div>
+      <div class="kv"><span>Member since</span><strong>{{ current_user.created_at|dt }}</strong></div>
+      <div class="kv"><span>Last login</span><strong>{{ current_user.last_login|dt if current_user.last_login else 'First visit' }}</strong></div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

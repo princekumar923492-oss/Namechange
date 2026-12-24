@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Maintenance - {{ site.site_name }}{% endblock %}
+{% block body_class %}authBody{% endblock %}
+{% block fx %}
+<div class="authBg"><div class="authBgGlow g1"></div><div class="authBgGlow g2"></div><div class="authBgGlow g3"></div><div class="authVignette"></div></div>
+<a class="authHomeLink" href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='logo.jpg') }}" alt="" style="width:30px;height:30px;border-radius:8px"> STAR CRAFTS</a>
+{% endblock %}
+{% block body %}
+<main class="authMain">
+  <div class="authRow">
+    <div class="authCardWrap" style="height:auto;min-height:400px">
+      <div class="authGlow"></div>
+      <div class="chamfer glass-rim"></div>
+      <div class="chamfer glass-body">
+        <div class="authInner">
+          <div style="width:100%;text-align:center">
+            <div style="font-size:46px;margin-bottom:6px">🛠️</div>
+            <h1>Under <span>maintenance</span></h1>
+            <p class="mut">STAR CRAFTS is being tuned up. Admins can still sign in - everyone else, please check back in a bit.</p>
+            <a class="btn ghost" style="margin-top:22px;display:inline-flex" href="{{ url_for('login') }}">Admin sign in</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

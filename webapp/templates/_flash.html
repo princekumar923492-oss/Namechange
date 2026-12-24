@@ -1,0 +1,12 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-stack" id="flash-stack">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}" role="status">
+          <span>{{ message }}</span>
+          <button type="button" class="flash-close" data-dismiss aria-label="Dismiss">&times;</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}

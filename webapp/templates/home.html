@@ -1,0 +1,56 @@
+﻿{% extends "base.html" %}
+{% block title %}STAR CRAFTS - Match console for Craftland{% endblock %}
+{% block body_class %}page-home{% endblock %}
+
+{% block body %}
+<header class="ffTop">
+  {% include "_logo.html" %}
+  <div class="ffTopRight">
+    {% if current_user %}
+      <a class="ffTopLink" href="{{ url_for('dashboard') }}">📊 Dashboard</a>
+      {% if current_user.role == 'admin' %}
+        <a class="ffTopLink" href="{{ url_for('admin_overview') }}">🛡 Admin</a>
+      {% endif %}
+      <span class="ffUser">
+        <span class="ffAvatar">{{ current_user.username[:1]|upper }}</span>
+        <span class="ffUserMeta"><b>{{ current_user.username }}</b><small>{{ current_user.role|capitalize }}</small></span>
+      </span>
+    {% else %}
+      <a class="ffTopLink" href="{{ url_for('login') }}">🔓 Login</a>
+      <a class="ffTopLink" href="{{ url_for('register') }}">✨ Create account</a>
+    {% endif %}
+  </div>
+</header>
+
+<header class="hero wrap">
+  <span class="pill"><span class="dot"></span> CRAFTLAND MATCH CONSOLE</span>
+  <h1>CRAFT THE MAP.<br><span class="grad">OWN THE LOBBY.</span></h1>
+  <p class="mut" style="max-width:560px;margin:6px auto 0;font-size:15px;line-height:1.7">
+    600 IDs ready to play. Enter a Map ID, launch every bot at once, and everything stops automatically at 60,000 points.
+  </p>
+  <div class="herocta">
+    {% if current_user %}
+      <a class="btn" href="{{ url_for('dashboard') }}">🚀 Open dashboard</a>
+    {% else %}
+      <a class="btn" href="{{ url_for('register') }}">🚀 Create account</a>
+      <a class="btn ghost" href="{{ url_for('login') }}">🔓 Sign in</a>
+    {% endif %}
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="section" id="plans">
+    <h2 class="secTitle">EVERYTHING READY</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;max-width:860px;margin:22px auto 0">
+      <div class="feat"><div class="ic">🆔</div><h4>600 IDs</h4><p class="mut small">Auto-assigned from the pool</p></div>
+      <div class="feat"><div class="ic">🔁</div><h4>Auto Refill</h4><p class="mut small">Banned IDs get replaced</p></div>
+      <div class="feat"><div class="ic">🏆</div><h4>60K Task</h4><p class="mut small">Auto-stop at the target</p></div>
+      <div class="feat"><div class="ic">📜</div><h4>Live Logs</h4><p class="mut small">Real-time status</p></div>
+    </div>
+  </section>
+</main>
+
+<div style="text-align:center;padding:16px 20px 26px;color:var(--mut);font-size:12px">
+  &copy; {{ year }} STAR CRAFTS - Unofficial tool. Not affiliated with Garena.
+</div>
+{% endblock %}

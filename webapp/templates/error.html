@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} - {{ site.site_name }}{% endblock %}
+{% block body_class %}authBody{% endblock %}
+{% block fx %}
+<div class="authBg"><div class="authBgGlow g1"></div><div class="authBgGlow g2"></div><div class="authBgGlow g3"></div><div class="authVignette"></div></div>
+<a class="authHomeLink" href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='logo.jpg') }}" alt="" style="width:30px;height:30px;border-radius:8px"> STAR CRAFTS</a>
+{% endblock %}
+{% block body %}
+<main class="authMain">
+  <div class="authRow">
+    <div class="authCardWrap" style="height:auto;min-height:400px">
+      <div class="authGlow"></div>
+      <div class="chamfer glass-rim"></div>
+      <div class="chamfer glass-body">
+        <div class="authInner">
+          <div style="width:100%;text-align:center">
+            <div style="font-family:Orbitron;font-size:52px;font-weight:900;line-height:1" class="grad">{{ code }}</div>
+            <h1 style="margin:10px 0 8px">{{ title }}</h1>
+            <p class="mut">{{ message }}</p>
+            <div class="rowbtns" style="justify-content:center;margin-top:24px">
+              <a class="btn" href="{{ url_for('home') }}">Back to home</a>
+              <a class="btn ghost" href="{{ url_for('login') }}">Sign in</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

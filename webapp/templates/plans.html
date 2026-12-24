@@ -1,0 +1,134 @@
+{% extends "app_base.html" %}
+{% block title %}Plans - STAR CRAFTS{% endblock %}
+
+{% block app %}
+<div class="topbar">
+  <h2>Choose your <span class="grad">plan</span></h2>
+  <span class="sp"></span>
+  <span class="chip">{{ site.pool_user_total }} IDs · {{ '{:,}'.format(target) }} points</span>
+</div>
+
+<div class="card" style="margin-bottom:18px;background:linear-gradient(135deg,rgba(232,193,90,.14),rgba(255,255,255,.02));border-color:rgba(212,175,55,.45)">
+  <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+    <span style="font-size:34px">💳</span>
+    <div style="flex:1;min-width:220px">
+      <h3 style="margin:0 0 4px;font-family:Orbitron;font-size:18px">What you get</h3>
+      <p class="mut small" style="margin:0">Both plans include {{ site.pool_user_total }} IDs ({{ site.pool_batch_size }} playing, rotating every {{ site.rotation_hours }}h), auto refill and the {{ '{:,}'.format(target) }} points task. The Likes plan adds map likes.</p>
+    </div>
+    <span class="chip chip-gold">{{ '{:,}'.format(target) }} points</span>
+  </div>
+</div>
+
+{% if ent %}
+  <section class="card" style="margin-bottom:22px;border-color:rgba(212,175,55,.45)">
+    <div class="cardHead">
+      <h3>✅ Active plan - {{ 'Green Name with Likes' if ent.has_like else 'Green Name' }}</h3>
+      <span class="sp"></span>
+      <span class="chip pill-running">Active</span>
+    </div>
+    <div class="kv"><span>Points</span><strong>{{ '{:,}'.format(points) }} / {{ '{:,}'.format(target) }}</strong></div>
+    <div class="kv"><span>IDs loaded</span><strong>{{ live }}</strong></div>
+    <div style="height:10px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:12px">
+      <div style="height:100%;width:{{ (100 * points // target) if target else 0 }}%;background:linear-gradient(90deg,#b8860b,#e8c15a)"></div>
+    </div>
+    <div class="hint" style="margin-top:8px">Points come from your bots' completed matches - they do not reset when you stop, start or change the Map ID.</div>
+    <div class="rowbtns" style="margin-top:14px">
+      <a class="btn" href="{{ url_for('dashboard') }}">📊 Go to dashboard</a>
+    </div>
+    {% if not ent.has_like %}
+      <form method="post" action="{{ url_for('plans_upgrade') }}" style="margin-top:12px">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn" style="width:100%" type="submit">⭐ Upgrade to Likes · ₹{{ upgrade_price|int }}</button>
+      </form>
+      <div class="hint" style="margin-top:6px">Green Name se Likes plan me upgrade - baaki sab same rehta hai, points bhi.</div>
+    {% endif %}
+  </section>
+{% endif %}
+
+{% if last_ent and not ent and last_ent.status == 'completed' %}
+  <section class="card" style="margin-bottom:18px;text-align:center;border-color:rgba(212,175,55,.6)">
+    <div style="font-size:34px">🎉</div>
+    <h3 style="font-family:Orbitron;margin:6px 0">CONGRATULATIONS</h3>
+    <p class="mut" style="margin:0 0 12px">{{ '{:,}'.format(target) }} points complete! Buy a new plan to play again.</p>
+  </section>
+{% endif %}
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px">
+  <section class="card plan-card" style="position:relative;overflow:hidden;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+      <span style="width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35)">🟢</span>
+      <div>
+        <h3 style="margin:0;font-size:18px">Green Name</h3>
+        <div class="mut small">Starter plan</div>
+      </div>
+    </div>
+    <div style="font-family:Orbitron;font-size:38px;margin:10px 0 2px">₹{{ normal_price|int }}<span class="mut" style="font-size:13px;font-family:inherit"> / plan</span></div>
+    <div class="hint" style="margin-bottom:10px">One plan = a run up to {{ '{:,}'.format(target) }} points</div>
+    <div style="height:1px;background:rgba(255,255,255,.08);margin:4px 0 12px"></div>
+    <div style="border:1px solid rgba(255,255,255,.14);border-radius:14px;overflow:hidden;margin-bottom:14px">
+      <img src="{{ url_for('static', filename='img/STAR-green-name.jpg') }}"
+           alt="Green Name map with 0 likes" style="display:block;width:100%">
+    </div>
+    <ul class="mut small" style="margin:0 0 18px;padding-left:0;list-style:none;line-height:2.1">
+      <li>✅ {{ site.pool_user_total }} IDs from the pool · 600 rotate every {{ site.rotation_hours }}h</li>
+      <li>✅ All bots at once · up to 1000 rounds</li>
+      <li>✅ Auto refill (always full from the pool)</li>
+      <li>✅ Auto stop + task complete at {{ '{:,}'.format(target) }} points</li>
+      <li>✅ Live logs + bot status + support</li>
+      <li style="opacity:.45">✖ No likes on the map</li>
+    </ul>
+    <div style="margin-top:auto">
+      {% if not ent %}
+        <form method="post" action="{{ url_for('plans_buy') }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <input type="hidden" name="plan" value="normal">
+          <button class="btn" style="width:100%" type="submit">Buy Green Name · ₹{{ normal_price|int }}</button>
+        </form>
+        <div class="hint" style="text-align:center;margin:8px 0 0">UPI QR · instant activation</div>
+      {% else %}
+        <button class="btn" style="width:100%" disabled>Already active</button>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="card plan-card" style="position:relative;overflow:hidden;display:flex;flex-direction:column;border-color:rgba(212,175,55,.6);box-shadow:0 0 0 1px rgba(232,193,90,.15),0 18px 50px rgba(184,134,11,.12)">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+      <span style="width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:rgba(232,193,90,.14);border:1px solid rgba(232,193,90,.45)">⭐</span>
+      <div>
+        <h3 style="margin:0;font-size:18px">Green Name with Likes</h3>
+        <div class="mut small">Everything the same + likes</div>
+      </div>
+      <span class="sp" style="flex:1"></span>
+      <span class="chip chip-gold">BEST VALUE</span>
+    </div>
+    <div style="font-family:Orbitron;font-size:38px;margin:10px 0 2px">₹{{ like_price|int }}<span class="mut" style="font-size:13px;font-family:inherit"> / plan</span></div>
+    <div class="hint" style="margin-bottom:10px">Same plan + likes on the map</div>
+    <div style="height:1px;background:rgba(255,255,255,.08);margin:4px 0 12px"></div>
+    <div style="border:1px solid rgba(232,193,90,.4);border-radius:14px;overflow:hidden;margin-bottom:14px">
+      <img src="{{ url_for('static', filename='img/STAR-green-name-likes.jpg') }}"
+           alt="Green Name with Likes map with 60K likes" style="display:block;width:100%">
+    </div>
+    <ul class="mut small" style="margin:0 0 18px;padding-left:0;list-style:none;line-height:2.1">
+      <li>✅ {{ site.pool_user_total }} IDs from the pool · 600 rotate every {{ site.rotation_hours }}h</li>
+      <li>✅ All bots at once · up to 1000 rounds</li>
+      <li>✅ Auto refill (always full from the pool)</li>
+      <li>✅ Auto stop + task complete at {{ '{:,}'.format(target) }} points</li>
+      <li>✅ Live logs + bot status + support</li>
+      <li style="color:#e8c15a">⭐ <b>Likes on the map included</b></li>
+    </ul>
+    <div style="margin-top:auto">
+      {% if not ent %}
+        <form method="post" action="{{ url_for('plans_buy') }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <input type="hidden" name="plan" value="like">
+          <button class="btn" style="width:100%" type="submit">Buy with Likes · ₹{{ like_price|int }}</button>
+        </form>
+        <div class="hint" style="text-align:center;margin:8px 0 0">UPI QR · instant activation</div>
+      {% else %}
+        <button class="btn" style="width:100%" disabled>Already active</button>
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+{% endblock %}

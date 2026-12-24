@@ -1,0 +1,16 @@
+{% if pg.pages > 1 %}
+  {% set args = filters if filters is defined else {} %}
+  <nav class="pager" aria-label="Pagination">
+    {% if pg.page > 1 %}
+      <a class="pager-btn" href="{{ url_for(request.endpoint, page=pg.page - 1, **args) }}">&larr; Prev</a>
+    {% else %}
+      <span class="pager-btn disabled">&larr; Prev</span>
+    {% endif %}
+    <span class="pager-info">Page {{ pg.page }} / {{ pg.pages }} <span class="muted">&middot; {{ pg.total }} total</span></span>
+    {% if pg.page < pg.pages %}
+      <a class="pager-btn" href="{{ url_for(request.endpoint, page=pg.page + 1, **args) }}">Next &rarr;</a>
+    {% else %}
+      <span class="pager-btn disabled">Next &rarr;</span>
+    {% endif %}
+  </nav>
+{% endif %}

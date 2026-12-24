@@ -1,0 +1,54 @@
+{% extends "app_base.html" %}
+{% block title %}Guide - STAR CRAFTS{% endblock %}
+
+{% block app %}
+<div class="topbar">
+  <h2>Guide · <span class="grad">build your map</span></h2>
+  <span class="sp"></span>
+  <span class="chip">Required before launch</span>
+</div>
+
+{% if ent %}
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start">
+  <section class="card">
+    {% if video_id %}
+      <div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000">
+        <iframe src="https://www.youtube-nocookie.com/embed/{{ video_id }}"
+                title="Guide video" allowfullscreen
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
+      </div>
+    {% else %}
+      <p class="hint">No guide video has been set by the admin.</p>
+    {% endif %}
+    {% if video_url %}
+      <a class="btn sm ghost" style="margin-top:10px" href="{{ video_url }}" target="_blank" rel="noopener">▶ Open on YouTube</a>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="cardHead"><h3>✅ Before launch</h3></div>
+    <ol class="mut small" style="line-height:2;padding-left:18px;margin:6px 0 14px">
+      <li>Watch the video to understand how to build the map.</li>
+      <li>Build your own map (custom room / map ID).</li>
+      <li>Confirm here, then enter the Map ID on the dashboard.</li>
+    </ol>
+    {% if ent.tutorial_ack %}
+      <div class="chip pill-running" style="margin-bottom:12px">Confirmed</div>
+      <a class="btn" style="width:100%" href="{{ url_for('dashboard') }}">Go to dashboard</a>
+    {% else %}
+      <form method="post" action="{{ url_for('tutorial_ack') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn" style="width:100%" type="submit">✔ Video dekh liya, map bana liya</button>
+      </form>
+      <p class="hint" style="margin-top:10px">Start stays locked until you confirm - so your points stay safe.</p>
+    {% endif %}
+  </section>
+</div>
+{% else %}
+<section class="card" style="text-align:center">
+  <p>Buy a plan first - the guide and Start unlock after that.</p>
+  <a class="btn" href="{{ url_for('plans') }}">View plans</a>
+</section>
+{% endif %}
+{% endblock %}

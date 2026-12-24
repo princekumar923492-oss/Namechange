@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Create account' if view == 'signup' else 'Sign in' }} - STAR CRAFTS{% endblock %}
+{% block body_class %}authBody{% endblock %}
+
+{% block fx %}
+<div class="authBg"><div class="authBgGlow g1"></div><div class="authBgGlow g2"></div><div class="authBgGlow g3"></div><div class="authVignette"></div></div>
+<a class="authHomeLink" href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='logo.jpg') }}" alt="" style="width:30px;height:30px;border-radius:8px"> STAR CRAFTS</a>
+{% endblock %}
+
+{% block body %}
+<main class="authMain">
+  <div class="authRow">
+    <div class="authCardWrap" id="authCardWrap" style="height:auto;min-height:600px">
+      <div class="authGlow"></div>
+      <div class="chamfer glass-rim"></div>
+      <div class="chamfer glass-body">
+        <div class="authSweep hidden" id="authSweep"></div>
+        <div class="joinFx hidden" id="joinFx">
+          <span class="ring" style="animation-delay:0s"></span>
+          <span class="ring" style="animation-delay:.18s"></span>
+          <span class="ring" style="animation-delay:.36s"></span>
+          <span class="joinBlob"></span>
+        </div>
+        <div class="authInner">
+          <div style="width:100%">
+
+            <!-- LOGIN -->
+            <div class="authView {{ 'hidden' if view == 'signup' }}" id="loginView">
+              <div class="aHead">
+                <div class="aBadge">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <span class="aPing"></span>
+                </div>
+                <h1>Welcome <span>Back</span></h1>
+                <p>Sign in to your STAR CRAFTS account</p>
+              </div>
+              <form method="post" action="{{ url_for('login') }}">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <input type="hidden" name="next" value="{{ next or '' }}">
+                <div class="anim-rise">
+                  <label class="aField"><span>Username or email</span>
+                    <span class="aFieldBox">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                      <input id="username" name="username" type="text" autocomplete="username" required placeholder="yourname">
+                    </span>
+                  </label>
+                  <label class="aField"><span>Password</span>
+                    <span class="aFieldBox">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                      <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;">
+                      <button type="button" class="pwEye" data-toggle-password="password" aria-label="Show password">👁️</button>
+                    </span>
+                  </label>
+                  <div style="padding-top:4px">
+                    <button type="submit" class="submitFill"><span class="submitLabel">Sign In</span></button>
+                  </div>
+                  <p class="aSwitch">New here?
+                    <a class="switchLink" href="{{ url_for('register') }}" data-auth-switch="signup">Create account</a>
+                  </p>
+                </div>
+              </form>
+              {% if needs_setup %}
+                <p class="aSub" style="margin-top:14px">First time here? <a href="{{ url_for('admin_setup') }}">Set up the admin account</a></p>
+              {% endif %}
+            </div>
+
+            <!-- SIGNUP -->
+            <div class="authView {{ 'hidden' if view != 'signup' }}" id="signupView">
+              <div class="aHead">
+                <div class="aBadge">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21a8 8 0 0 1 13.292-6"/><circle cx="10" cy="8" r="5"/><path d="m16 19 2 2 4-4"/></svg>
+                  <span class="aPing"></span>
+                </div>
+                <h1>Create <span>Account</span></h1>
+                <p>Buy a plan after signing up and start your match sessions</p>
+              </div>
+              <form method="post" action="{{ url_for('register') }}">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <div class="anim-rise">
+                  <label class="aField"><span>Username</span>
+                    <span class="aFieldBox">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                      <input id="reg_username" name="username" type="text" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_.\-]{3,24}" placeholder="craftname">
+                    </span>
+                  </label>
+                  <label class="aField"><span>Email (optional)</span>
+                    <span class="aFieldBox">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+                      <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com">
+                    </span>
+                  </label>
+                  <div class="aGrid2">
+                    <label class="aField"><span>Password</span>
+                      <span class="aFieldBox">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <input id="reg_password" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="min 8 chars">
+                        <button type="button" class="pwEye" data-toggle-password="reg_password" aria-label="Show password">👁️</button>
+                      </span>
+                    </label>
+                    <label class="aField"><span>Confirm</span>
+                      <span class="aFieldBox">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <input id="confirm" name="confirm" type="password" autocomplete="new-password" required minlength="8" placeholder="repeat it">
+                      </span>
+                    </label>
+                  </div>
+                  <div style="padding-top:4px">
+                    <button type="submit" class="submitFill"><span class="submitLabel">Create Account</span></button>
+                  </div>
+                  <p class="aSwitch">Already have one?
+                    <a class="switchLink" href="{{ url_for('login') }}" data-auth-switch="login">Sign in</a>
+                  </p>
+                </div>
+              </form>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <span aria-hidden="true" class="piece piece-a" id="pieceA"><svg viewBox="0 0 44 44"><path d="M9 0H35Q44 0 38 6L6 38Q0 44 0 35V9Q0 0 9 0Z"/></svg></span>
+      <span aria-hidden="true" class="piece piece-b" id="pieceB"><svg viewBox="0 0 44 44"><path d="M9 0H35Q44 0 38 6L6 38Q0 44 0 35V9Q0 0 9 0Z"/></svg></span>
+    </div>
+
+    <aside class="authSide">
+      <div class="card">
+        <div class="ic" style="font-size:26px">⚡</div>
+        <h3 style="font-family:Orbitron;font-size:15px;margin:8px 0 6px">CRAFTLAND</h3>
+        <p class="mut small" style="margin:0">Launch both modes from one console - enter a map ID and release your bots.</p>
+      </div>
+      <div class="card">
+        <div class="ic" style="font-size:26px">💳</div>
+        <h3 style="font-family:Orbitron;font-size:15px;margin:8px 0 6px">SIMPLE PLANS</h3>
+        <p class="mut small" style="margin:0">Create an account, buy a plan and start your bots right away - no approval wait.</p>
+      </div>
+      <div class="card">
+        <div class="ic" style="font-size:26px">📜</div>
+        <h3 style="font-family:Orbitron;font-size:15px;margin:8px 0 6px">LIVE LOGS</h3>
+        <p class="mut small" style="margin:0">Har login, join aur error line seedha aapke apne console mein.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script>
+(function () {
+  var phase = "form";
+  var timers = [];
+  var wrap = document.getElementById("authCardWrap");
+  var sweep = document.getElementById("authSweep");
+  var joinFx = document.getElementById("joinFx");
+  var pieceA = document.getElementById("pieceA");
+  var pieceB = document.getElementById("pieceB");
+  // Phones / reduced-motion: switch instantly instead of the 2.4s animation
+  // (the long locked animation made the login page feel stuck).
+  var simpleSwitch = window.matchMedia(
+    "(max-width: 640px), (prefers-reduced-motion: reduce)").matches;
+
+  function switchAuth(next) {
+    if (phase !== "form") return;
+    var cur = document.querySelector(".authView:not(.hidden)");
+    var nxt = document.getElementById(next + "View");
+    if (!cur || !nxt || cur === nxt) return;
+    var url = next === "signup" ? "{{ url_for('register') }}" : "{{ url_for('login') }}";
+    if (simpleSwitch) {
+      cur.classList.add("hidden");
+      nxt.classList.remove("hidden");
+      history.replaceState(null, "", url);
+      return;
+    }
+    phase = "closing";
+    wrap.style.transform = "scale(0.97)";
+    wrap.classList.add("pieces-lit");
+    cur.classList.remove("anim-rise");
+    cur.classList.add("anim-close");
+    sweep.classList.remove("hidden");
+    pieceA.style.top = "calc(50% - 17px)";
+    pieceA.style.left = "calc(50% - 17px)";
+    pieceB.style.bottom = "calc(50% - 17px)";
+    pieceB.style.right = "calc(50% - 17px)";
+    timers.push(setTimeout(function () {
+      phase = "joined";
+      joinFx.classList.remove("hidden");
+      pieceA.style.animation = "logo-pulse .8s ease-out";
+      pieceB.style.animation = "logo-pulse .8s ease-out";
+    }, 700));
+    timers.push(setTimeout(function () {
+      phase = "opening";
+      cur.classList.add("hidden");
+      cur.classList.remove("anim-close");
+      nxt.classList.remove("hidden", "anim-rise");
+      void nxt.offsetWidth;
+      nxt.classList.add("anim-open");
+      joinFx.classList.add("hidden");
+      pieceA.style = "";
+      pieceB.style = "";
+      wrap.classList.remove("pieces-lit");
+      wrap.style.transform = "";
+      sweep.classList.add("hidden");
+      history.replaceState(null, "", url);
+    }, 1600));
+    timers.push(setTimeout(function () {
+      // Just settle - re-adding anim-rise here replayed the entrance
+      // animation and made the page blink.
+      nxt.classList.remove("anim-open");
+      phase = "form";
+    }, 2450));
+  }
+
+  document.querySelectorAll("[data-auth-switch]").forEach(function (link) {
+    link.addEventListener("click", function (ev) {
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+      ev.preventDefault();
+      switchAuth(link.getAttribute("data-auth-switch"));
+    });
+  });
+})();
+</script>
+{% endblock %}
