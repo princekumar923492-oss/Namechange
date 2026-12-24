@@ -1,0 +1,29 @@
+XNF CRAFTS - Pterodactyl deploy guide
+=====================================
+
+1) Upload XNF_CRAFTS_DEPLOY.zip to /home/container and UNARCHIVE it there.
+   After unarchive you must see:  main.py, protocol.py, constants.py, webapp/
+
+2) Startup command (panel -> Startup):
+       bash start.sh
+   or, if you prefer directly:
+       python main.py
+
+3) The egg/image must be a Python image (Python 3.10+). If the panel
+   crashes with exit code 128 BEFORE any Python output, it is the
+   container/egg, not this app - recreate the server with a Python egg
+   or check the startup command in the panel.
+
+4) Port: use the panel's allocated port. The app reads SERVER_PORT and
+   binds 0.0.0.0 automatically.
+
+5) First open:  http://<your-ip>:<port>/
+   Admin login:  XNF77CRAFT / XNF@CRAFT!!
+
+6) Settings -> FamPay API key / Telegram bot token / prices / pool sizes.
+   ID Pool page -> bulk IDs upload.
+   Backup page -> Telegram backup + restore.
+
+7) QR payments need a PUBLIC url: Settings -> Public site URL, then set
+   the webhook in the FamGateway dashboard to:
+       https://your-domain/webhook/famgateway

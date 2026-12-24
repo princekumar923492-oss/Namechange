@@ -1,0 +1,9 @@
+"""Launcher for panels whose startup command is: python /home/container/${PY_FILE}
+
+Rename to PY_FILE (no extension) - it simply runs main.py.
+"""
+import runpy
+from pathlib import Path
+
+target = Path(__file__).resolve().parent / "main.py"
+runpy.run_path(str(target), run_name="__main__")
