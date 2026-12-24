@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: craftland-play-web
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r webapp/requirements.txt
+    startCommand: gunicorn --chdir webapp app:app --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 120
+    healthCheckPath: /
+    disk:
+      name: craftland-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: XNF_INSTANCE_DIR
+        value: /var/data
+      - key: XNF_SECURE_COOKIES
+        value: "1"
+      - key: XNF_TG_BOT
+        value: "0"
+      - key: XNF_ADMIN_USER
+        sync: false
+      - key: XNF_ADMIN_PASSWORD
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true

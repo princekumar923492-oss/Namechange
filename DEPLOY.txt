@@ -1,29 +1,26 @@
-XNF CRAFTS - Pterodactyl deploy guide
-=====================================
+Render deployment
+=================
 
-1) Upload XNF_CRAFTS_DEPLOY.zip to /home/container and UNARCHIVE it there.
-   After unarchive you must see:  main.py, protocol.py, constants.py, webapp/
+This project is configured for a Render Python Web Service.
+Use the included render.yaml Blueprint, or configure manually:
 
-2) Startup command (panel -> Startup):
-       bash start.sh
-   or, if you prefer directly:
-       python main.py
+Build command:
+  pip install -r webapp/requirements.txt
 
-3) The egg/image must be a Python image (Python 3.10+). If the panel
-   crashes with exit code 128 BEFORE any Python output, it is the
-   container/egg, not this app - recreate the server with a Python egg
-   or check the startup command in the panel.
+Start command:
+  gunicorn --chdir webapp app:app --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 120
 
-4) Port: use the panel's allocated port. The app reads SERVER_PORT and
-   binds 0.0.0.0 automatically.
+Persistent disk:
+  Mount path: /var/data
+  Environment variable: XNF_INSTANCE_DIR=/var/data
 
-5) First open:  http://<your-ip>:<port>/
-   Admin login:  XNF77CRAFT / XNF@CRAFT!!
+Set XNF_ADMIN_USER and XNF_ADMIN_PASSWORD in Render Environment.
+Use a new, strong password. Do not commit .env or credentials to Git.
 
-6) Settings -> FamPay API key / Telegram bot token / prices / pool sizes.
-   ID Pool page -> bulk IDs upload.
-   Backup page -> Telegram backup + restore.
-
-7) QR payments need a PUBLIC url: Settings -> Public site URL, then set
-   the webhook in the FamGateway dashboard to:
-       https://your-domain/webhook/famgateway
+Important:
+- Keep exactly one Gunicorn worker; background job/monitor threads run in-process.
+- This app uses SQLite and needs persistent storage. The included Blueprint
+  provisions a persistent disk on a paid Render plan.
+- Telegram listener is disabled in the Render Blueprint. Configure Telegram
+  separately if needed; do not run duplicate listeners.
+- After deployment, open /admin/setup if no admin account was seeded.
