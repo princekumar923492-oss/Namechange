@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}First-time setup - STAR CRAFTS{% endblock %}
+{% block body_class %}authBody{% endblock %}
+
+{% block fx %}
+<div class="authBg"><div class="authBgGlow g1"></div><div class="authBgGlow g2"></div><div class="authBgGlow g3"></div><div class="authVignette"></div></div>
+<a class="authHomeLink" href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='logo.jpg') }}" alt="" style="width:30px;height:30px;border-radius:8px"> STAR CRAFTS</a>
+{% endblock %}
+
+{% block body %}
+<main class="authMain">
+  <div class="authRow">
+    <div class="authCardWrap" id="authCardWrap" style="height:auto;min-height:560px">
+      <div class="authGlow"></div>
+      <div class="chamfer glass-rim"></div>
+      <div class="chamfer glass-body">
+        <div class="authInner">
+          <div style="width:100%">
+            <div class="aHead">
+              <div class="aBadge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 9 8 10 4.6-1 8-5 8-10V6l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+                <span class="aPing"></span>
+              </div>
+              <h1>Create the <span>admin</span></h1>
+              <p>First-time setup - this page disappears once an admin exists. The password is stored only as a hash.</p>
+            </div>
+
+            <form method="post" action="{{ url_for('admin_setup') }}">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <div class="anim-rise">
+                <label class="aField"><span>Admin username</span>
+                  <span class="aFieldBox">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <input id="username" name="username" type="text" required autofocus minlength="3" maxlength="24" pattern="[A-Za-z0-9_.\-]{3,24}" placeholder="admin name">
+                  </span>
+                </label>
+                <label class="aField"><span>Email (optional)</span>
+                  <span class="aFieldBox">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+                    <input id="email" name="email" type="email" placeholder="you@example.com">
+                  </span>
+                </label>
+                <div class="aGrid2">
+                  <label class="aField"><span>Admin password</span>
+                    <span class="aFieldBox">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                      <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="strong password">
+                      <button type="button" class="pwEye" data-toggle-password="password" aria-label="Show password">👁️</button>
+                    </span>
+                  </label>
+                  <label class="aField"><span>Confirm password</span>
+                    <span class="aFieldBox">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                      <input id="confirm" name="confirm" type="password" autocomplete="new-password" required minlength="8" placeholder="repeat it">
+                    </span>
+                  </label>
+                </div>
+                <div style="padding-top:4px">
+                  <button type="submit" class="submitFill"><span class="submitLabel">Create admin account</span></button>
+                </div>
+                <p class="aSwitch">Already set up? <a class="switchLink" href="{{ url_for('login') }}">Sign in</a></p>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "admin/base.html" %}
+{% block title %}Map Codes - Admin - STAR CRAFTS{% endblock %}
+{% block crumb %}Map Codes{% endblock %}
+
+{% block panel %}
+<div class="rowbtns" style="margin-bottom:16px">
+  {% for key, label in [('pending', 'Pending'), ('running', 'Running'), ('completed', 'Completed')] %}
+    <a class="btn sm {{ '' if status == key else 'ghost' }}"
+       href="{{ url_for('admin_submissions', status=key) }}">{{ label }} · {{ counts.get(key, 0) }}</a>
+  {% endfor %}
+</div>
+
+{% if status == 'running' %}
+  <section class="card">
+    <div class="cardHead"><h3>▶ Running now</h3><span class="sp"></span><span class="chip">{{ runs|length }}</span></div>
+    {% if runs %}
+    <div class="tblwrap">
+      <table>
+        <thead><tr><th>Map ID</th><th>User</th><th>Status</th><th>Bots</th><th>Points</th><th>Started</th></tr></thead>
+        <tbody>
+          {% for r in runs %}
+          <tr>
+            <td class="mono">{{ r.map_code }}</td>
+            <td><a href="{{ url_for('admin_user_detail', user_id=r.user_id) }}">@{{ r.username }}</a></td>
+            <td><span class="chip">{{ r.status|statuslabel }}</span></td>
+            <td class="mono small">{{ r.joined }}/{{ r.total_bots }}</td>
+            <td class="mono small">{{ r.points or 0 }}{% if r.points_target %} / {{ '{:,}'.format(r.points_target) }}{% endif %}</td>
+            <td class="mut small" style="white-space:nowrap">{{ r.started_at|dt }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="hint">No map codes.</p>{% endif %}
+  </section>
+
+{% elif status == 'pending' %}
+  <section class="card">
+    <div class="cardHead"><h3>⌛ Pending (60k not reached)</h3><span class="sp"></span><span class="chip">{{ pending|length }}</span></div>
+    {% if pending %}
+    <div class="tblwrap">
+      <table>
+        <thead><tr><th>Map ID</th><th>User</th><th>Plan</th><th>Points</th><th>Started</th></tr></thead>
+        <tbody>
+          {% for e in pending %}
+          <tr>
+            <td class="mono">{{ e.map_code or '—' }}</td>
+            <td><a href="{{ url_for('admin_user_detail', user_id=e.user_id) }}">@{{ e.username }}</a></td>
+            <td><span class="chip">{{ 'Green + Likes' if e.has_like else 'Green Name' }}</span></td>
+            <td class="mono small">{{ '{:,}'.format(points.get(e.id, 0)) }} / {{ '{:,}'.format(e.target_points) }}</td>
+            <td class="mut small" style="white-space:nowrap">{{ e.started_at|dt }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="hint">No map codes.</p>{% endif %}
+  </section>
+
+{% else %}
+  <section class="card">
+    <div class="cardHead"><h3>🏆 Completed</h3><span class="sp"></span><span class="chip">{{ done|length }}</span></div>
+    {% if done %}
+    <div class="tblwrap">
+      <table>
+        <thead><tr><th>Map ID</th><th>User</th><th>Plan</th><th>Points</th><th>Completed</th></tr></thead>
+        <tbody>
+          {% for e in done %}
+          <tr>
+            <td class="mono">{{ e.map_code or '—' }}</td>
+            <td><a href="{{ url_for('admin_user_detail', user_id=e.user_id) }}">@{{ e.username }}</a></td>
+            <td><span class="chip">{{ 'Green + Likes' if e.has_like else 'Green Name' }}</span></td>
+            <td class="mono small">{{ '{:,}'.format(e.target_points) }}</td>
+            <td class="mut small" style="white-space:nowrap">{{ e.completed_at|dt }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="hint">No map codes.</p>{% endif %}
+  </section>
+{% endif %}
+{% endblock %}

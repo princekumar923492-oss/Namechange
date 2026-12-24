@@ -1,0 +1,152 @@
+{% extends "admin/base.html" %}
+{% block title %}Users - Admin - STAR CRAFTS{% endblock %}
+{% block crumb %}Users{% endblock %}
+
+{% block panel %}
+<section class="card">
+  <div class="cardHead" style="flex-wrap:wrap;gap:10px">
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      {% set tabs = [('all', 'All'), ('pending', 'Pending'), ('approved', 'Approved'), ('rejected', 'Rejected'), ('banned', 'Banned')] %}
+      {% for key, label in tabs %}
+        <a class="chip" style="{{ 'border-color:rgba(217,179,108,.8);color:#f2d9a0' if current_status == key }}"
+           href="{{ url_for('admin_users', status=key, q=query or None, role=current_role if current_role != 'all' else None) }}">
+          {{ label }} {{ chip_counts.get(key, 0) }}
+        </a>
+      {% endfor %}
+    </div>
+    <span class="sp"></span>
+    <form method="get" action="{{ url_for('admin_users') }}" style="display:flex;gap:8px;align-items:center">
+      <input type="hidden" name="status" value="{{ current_status }}">
+      <input type="hidden" name="role" value="{{ current_role }}">
+      <input class="in" type="search" name="q" value="{{ query }}" placeholder="Search username or email…" style="min-width:200px">
+      <button class="btn sm ghost" type="submit">Search</button>
+    </form>
+  </div>
+
+  {% if users %}
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr><th>User</th><th>Role</th><th>Status</th><th>Bot IDs</th><th>Joined</th><th>Last login</th><th class="th-actions">Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td>
+                <a style="display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none" href="{{ url_for('admin_user_detail', user_id=u.id) }}">
+                  <span class="ffAvatar">{{ u.username|initials }}</span>
+                  <span>
+                    <strong>{{ u.username }}</strong><br>
+                    <small class="mut">{{ u.email or 'No email' }}</small>
+                    {% set pl = plans.get(u.id) %}
+                    {% if pl %}
+                      <br><span class="chip {{ 'pill-running' if pl.status == 'active' }}">{{ 'Green Name + Like User' if pl.has_like else 'Green Name User' }}{% if pl.status != 'active' %} · {{ pl.status }}{% endif %}</span>
+                    {% endif %}
+                  </span>
+                </a>
+              </td>
+              <td>
+                <span class="chip" style="{{ 'color:#f2d9a0' if u.role == 'admin' }}">{{ u.role|capitalize }}</span>
+              </td>
+              <td><span class="chip">{{ u.status|statuslabel }}</span></td>
+              <td class="small">
+                {% set bs = bot_stats.get(u.id) %}
+                {% if bs and bs.total %}
+                  <div class="botstat-mini">
+                    <b>{{ bs.total }}</b> IDs ·
+                    <span class="pill-bot-online">{{ bs.playing }} playing</span> ·
+                    <span>{{ bs.online }} online</span> ·
+                    <span class="pill-bot-offline">{{ bs.offline }} offline</span>{% if bs.banned %} ·
+                    <span class="pill-bot-banned">{{ bs.banned }} banned</span>{% endif %}
+                  </div>
+                {% else %}
+                  <span class="mut">No IDs</span>
+                {% endif %}
+              </td>
+              <td class="mut small" style="white-space:nowrap">{{ u.created_at|dt }}</td>
+              <td class="mut small" style="white-space:nowrap">{{ u.last_login|dt if u.last_login else '—' }}</td>
+              <td class="th-actions">
+                <div style="display:flex;gap:6px;justify-content:flex-end;align-items:center">
+                  {% if u.status == 'pending' or u.status == 'rejected' %}
+                    <form method="post" action="{{ url_for('admin_user_action', user_id=u.id) }}" class="inline-form">
+                      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                      <input type="hidden" name="action" value="approve">
+                      <input type="hidden" name="next" value="{{ url_for('admin_users', status=current_status, q=query or None, page=pg.page) }}">
+                      <button class="btn sm" type="submit">Approve</button>
+                    </form>
+                  {% endif %}
+
+                  <details class="row-menu">
+                    <summary class="btn sm ghost" aria-label="More actions">•••</summary>
+                    <div class="row-menu-pop">
+                      <a class="menu-item" href="{{ url_for('admin_user_detail', user_id=u.id) }}">View profile</a>
+
+                      {% if u.status == 'pending' or u.status == 'approved' %}
+                        <form method="post" action="{{ url_for('admin_user_action', user_id=u.id) }}" class="menu-form"
+                              data-confirm="Reject {{ u.username }}? All their IDs, logs and records will be deleted.">
+                          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                          <input type="hidden" name="action" value="reject">
+                          <input type="hidden" name="next" value="{{ url_for('admin_users', status=current_status, q=query or None, page=pg.page) }}">
+                          <input class="in" style="margin:6px 0" name="reason" placeholder="Reject reason…">
+                          <button class="menu-item menu-danger" type="submit">Reject &amp; purge account</button>
+                        </form>
+                      {% endif %}
+
+                      {% if u.status != 'banned' and u.id != current_user.id %}
+                        <form method="post" action="{{ url_for('admin_user_action', user_id=u.id) }}" class="menu-form"
+                              data-confirm="Ban {{ u.username }}? All their IDs, logs and records will be deleted.">
+                          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                          <input type="hidden" name="action" value="ban">
+                          <input type="hidden" name="next" value="{{ url_for('admin_users', status=current_status, q=query or None, page=pg.page) }}">
+                          <button class="menu-item menu-danger" type="submit">Ban &amp; purge user</button>
+                        </form>
+                      {% elif u.status == 'banned' %}
+                        <form method="post" action="{{ url_for('admin_user_action', user_id=u.id) }}" class="menu-form">
+                          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                          <input type="hidden" name="action" value="unban">
+                          <input type="hidden" name="next" value="{{ url_for('admin_users', status=current_status, q=query or None, page=pg.page) }}">
+                          <button class="menu-item" type="submit">Unban user</button>
+                        </form>
+                      {% endif %}
+
+                      {% if u.role == 'user' %}
+                        <form method="post" action="{{ url_for('admin_user_action', user_id=u.id) }}" class="menu-form">
+                          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                          <input type="hidden" name="action" value="promote">
+                          <input type="hidden" name="next" value="{{ url_for('admin_users', status=current_status, q=query or None, page=pg.page) }}">
+                          <button class="menu-item" type="submit">Make admin</button>
+                        </form>
+                      {% elif u.id != current_user.id %}
+                        <form method="post" action="{{ url_for('admin_user_action', user_id=u.id) }}" class="menu-form"
+                              data-confirm="Remove admin role from {{ u.username }}?">
+                          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                          <input type="hidden" name="action" value="demote">
+                          <input type="hidden" name="next" value="{{ url_for('admin_users', status=current_status, q=query or None, page=pg.page) }}">
+                          <button class="menu-item" type="submit">Remove admin</button>
+                        </form>
+                      {% endif %}
+
+                      {% if u.id != current_user.id %}
+                        <form method="post" action="{{ url_for('admin_user_action', user_id=u.id) }}" class="menu-form"
+                              data-confirm="Delete {{ u.username }} permanently? All their IDs, logs, map codes and activity will be deleted.">
+                          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                          <input type="hidden" name="action" value="delete">
+                          <input type="hidden" name="next" value="{{ url_for('admin_users', status=current_status, q=query or None, page=pg.page) }}">
+                          <button class="menu-item menu-danger" type="submit">Delete user &amp; records</button>
+                        </form>
+                      {% endif %}
+                    </div>
+                  </details>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "_pagination.html" %}
+  {% else %}
+    <p class="mut" style="margin:14px 0 0">No users match this filter.</p>
+  {% endif %}
+</section>
+{% endblock %}

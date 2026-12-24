@@ -1,0 +1,73 @@
+{% extends "admin/base.html" %}
+{% block title %}Admins - Admin - STAR CRAFTS{% endblock %}
+{% block crumb %}Admins{% endblock %}
+
+{% block panel %}
+<div class="dash-grid">
+  <div class="dash-main">
+    <section class="card">
+      <div class="cardHead">
+        <h3>🛡 Admin accounts</h3>
+        <span class="sp"></span>
+        <span class="mut small">{{ admins|length }} total</span>
+      </div>
+      <div class="tblwrap">
+        <table>
+          <thead><tr><th>Admin</th><th>Status</th><th>Created</th><th>Last login</th><th class="th-actions">Actions</th></tr></thead>
+          <tbody>
+            {% for a in admins %}
+              <tr>
+                <td>
+                  <span style="display:flex;align-items:center;gap:10px">
+                    <span class="ffAvatar">{{ a.username|initials }}</span>
+                    <span>
+                      <strong>{{ a.username }}</strong><br>
+                      <small class="mut">{{ a.email or 'No email' }}</small>
+                    </span>
+                  </span>
+                </td>
+                <td><span class="chip">{{ a.status|statuslabel }}</span></td>
+                <td class="mut small" style="white-space:nowrap">{{ a.created_at|dt }}</td>
+                <td class="mut small" style="white-space:nowrap">{{ a.last_login|dt if a.last_login else '—' }}</td>
+                <td class="th-actions">
+                  {% if a.id != current_user.id %}
+                    <form method="post" action="{{ url_for('admin_user_action', user_id=a.id) }}" class="inline-form"
+                          data-confirm="Remove admin role from {{ a.username }}?">
+                      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                      <input type="hidden" name="action" value="demote">
+                      <input type="hidden" name="next" value="{{ url_for('admin_admins') }}">
+                      <button class="btn sm ghost" type="submit">Remove admin</button>
+                    </form>
+                  {% else %}
+                    <span class="mut small">You</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="hint" style="margin:12px 0 0">Forgot an admin password? Run <span class="mono">python app.py --reset-admin-password</span> on the server.</p>
+    </section>
+  </div>
+
+  <aside class="dash-side">
+    <section class="card">
+      <div class="cardHead"><h3>➕ Add an admin</h3></div>
+      <form method="post" action="{{ url_for('admin_admins') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label class="f" for="username">Username</label>
+        <input class="in" id="username" name="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_.\-]{3,24}">
+        <label class="f" for="email" style="margin-top:10px">Email (optional)</label>
+        <input class="in" id="email" name="email" type="email">
+        <label class="f" for="password" style="margin-top:10px">Password</label>
+        <input class="in" id="password" name="password" type="password" autocomplete="new-password" required minlength="8">
+        <div class="hint" style="margin-top:6px">Share it with them privately. It is not stored in plain text.</div>
+        <label class="f" for="confirm" style="margin-top:10px">Confirm password</label>
+        <input class="in" id="confirm" name="confirm" type="password" autocomplete="new-password" required minlength="8">
+        <button class="btn" style="width:100%;margin-top:14px" type="submit">Create admin</button>
+      </form>
+    </section>
+  </aside>
+</div>
+{% endblock %}

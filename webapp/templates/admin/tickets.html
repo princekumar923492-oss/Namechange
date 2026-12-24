@@ -1,0 +1,49 @@
+{% extends "admin/base.html" %}
+{% block title %}Support Tickets - Admin - STAR CRAFTS{% endblock %}
+{% block crumb %}Support Tickets{% endblock %}
+
+{% block panel %}
+<div class="rowbtns" style="margin-bottom:16px">
+  {% for key, label in [('', 'All'), ('open', 'Open'), ('resolved', 'Resolved'), ('closed', 'Closed')] %}
+    <a class="btn sm {{ '' if status == key else 'ghost' }}"
+       href="{{ url_for('admin_tickets', status=key) }}">{{ label }}
+      {% if key and counts.get(key) %}· {{ counts.get(key) }}{% endif %}
+    </a>
+  {% endfor %}
+</div>
+
+{% if rows %}
+  {% for t in rows %}
+    <section class="card" style="margin-bottom:14px">
+      <div class="cardHead">
+        <h3>#{{ t.id }} · {{ t.subject or 'Support request' }}</h3>
+        <span class="sp"></span>
+        <span class="chip {{ 'pill-running' if t.status == 'open' else ('pill-stopping' if t.status == 'resolved' else 'pill-cancelled') }}">{{ t.status|upper }}</span>
+      </div>
+      <div class="kv"><span>User</span><strong>@{{ t.username or 'deleted' }}</strong></div>
+      {% if t.utr %}<div class="kv"><span>UTR</span><strong class="mono">{{ t.utr }}</strong></div>{% endif %}
+      <div class="kv"><span>Created</span><span class="small">{{ t.created_at }} · updated {{ t.updated_at }}</span></div>
+      <p class="small" style="margin:10px 0">{{ t.message }}</p>
+      {% if t.admin_reply %}
+        <div class="ffNotice" style="margin-bottom:10px"><b>Last reply:</b> {{ t.admin_reply }}</div>
+      {% endif %}
+      <form method="post" action="{{ url_for('admin_ticket_action', ticket_id=t.id) }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="status" value="{{ status }}">
+        <div>
+          <label class="f" for="reply-{{ t.id }}">Admin reply</label>
+          <textarea class="in" id="reply-{{ t.id }}" name="admin_reply" rows="2" maxlength="2000"
+                    placeholder="Resolution note (the user sees this on their dashboard)"></textarea>
+        </div>
+        <div class="rowbtns" style="margin-top:10px">
+          <button class="btn sm" type="submit" name="action" value="resolved">✅ Resolved</button>
+          <button class="btn sm ghost" type="submit" name="action" value="closed">🔒 Closed</button>
+          <button class="btn sm danger" type="submit" name="action" value="open">📂 Re-open</button>
+        </div>
+      </form>
+    </section>
+  {% endfor %}
+{% else %}
+  <section class="card"><p class="hint">No tickets found.</p></section>
+{% endif %}
+{% endblock %}

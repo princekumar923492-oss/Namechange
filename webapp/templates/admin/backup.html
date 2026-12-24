@@ -1,0 +1,66 @@
+{% extends "admin/base.html" %}
+{% block title %}Backup - Admin - STAR CRAFTS{% endblock %}
+{% block crumb %}Backup{% endblock %}
+
+{% block panel %}
+<div class="dash-grid">
+  <div class="dash-main">
+    <section class="card">
+      <div class="cardHead"><h3>📤 Backup to Telegram</h3><span class="sp"></span>
+        <span class="chip {{ 'pill-running' if token_set else 'pill-cancelled' }}">{{ 'Bot ready' if token_set else 'No token' }}</span>
+      </div>
+      <div class="kv"><span>Backup chats</span><strong class="mono small">{{ chat_id }}{% if extra_chats %} + {{ extra_chats }}{% endif %}</strong></div>
+      <div class="kv"><span>Auto backup</span><strong>{{ ('every ' ~ interval ~ ' hours') if enabled else 'off' }}</strong></div>
+      <p class="hint" style="margin:10px 0">The backup contains the whole database (users, IDs, orders, plans, points, pool) plus a summary JSON - restore brings everything back.</p>
+      <form method="post" action="{{ url_for('admin_backup_send') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn" type="submit" {{ 'disabled' if not token_set }}>📨 Send backup now</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="cardHead"><h3>📥 Restore</h3></div>
+      <p class="hint" style="margin:0 0 12px">Upload the backup (.zip or .db) you received on Telegram. A safety copy of the current data is saved in the instance folder before restoring.</p>
+      <form method="post" action="{{ url_for('admin_backup_restore') }}" enctype="multipart/form-data" class="stack-form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label class="file-drop">
+          <input type="file" name="backup_file" accept=".db,.zip,application/zip,application/octet-stream">
+          <span class="file-drop-text">Choose STARcrafts-backup.zip or backup.db</span>
+        </label>
+        <div class="rowbtns">
+          <button class="btn danger" type="submit"
+                  data-confirm="This will replace the current database. Continue?">♻ Restore</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <aside class="dash-side">
+    <section class="card">
+      <div class="cardHead"><h3>🕘 Backup history</h3></div>
+      {% if rows %}
+        {% for r in rows %}
+          <div class="kv">
+            <span class="small">{{ r.created_at }} · {{ r.kind }}</span>
+            <strong class="small {{ 'stat-banned' if r.status == 'failed' else '' }}">{{ r.status }}</strong>
+          </div>
+          {% if r.filename %}
+            <div class="mut small mono" style="margin:-4px 0 6px">{{ r.filename }} · {{ (r.size / 1024)|round(0)|int }} KB</div>
+          {% endif %}
+          {% if r.detail %}
+            <div class="mut small" style="margin:-4px 0 6px">{{ r.detail|truncate(90) }}</div>
+          {% endif %}
+        {% endfor %}
+      {% else %}
+        <p class="hint">No backups yet.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <div class="cardHead"><h3>🤖 Bot</h3></div>
+      <p class="hint" style="margin:0 0 12px">The bot only sends backups to the admin chat - it never replies to a group, channel or user. You can change the token in Settings at any time.</p>
+      <a class="btn sm ghost" style="width:100%" href="{{ url_for('admin_settings') }}">Open settings</a>
+    </section>
+  </aside>
+</div>
+{% endblock %}

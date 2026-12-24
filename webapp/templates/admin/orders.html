@@ -1,0 +1,81 @@
+{% extends "admin/base.html" %}
+{% block title %}Orders - Admin - STAR CRAFTS{% endblock %}
+{% block crumb %}Orders &amp; Plans{% endblock %}
+
+{% macro order_table(rows, empty, actions=false) %}
+  {% if rows %}
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>#</th><th>User</th><th>Plan</th><th>Amount</th><th>Status</th><th>UTR</th><th>Created</th><th>Paid</th>{% if actions %}<th>Resolve</th>{% endif %}</tr></thead>
+      <tbody>
+        {% for o in rows %}
+        <tr>
+          <td class="mono">{{ o.id }}</td>
+          <td>@{{ o.username or 'deleted' }}</td>
+          <td><span class="chip">{{ 'Likes Upgrade' if o.plan == 'upgrade' else ('Green + Likes' if o.plan == 'like' else 'Green Name') }}</span></td>
+          <td>₹{{ o.amount|int }}</td>
+          <td><span class="chip {{ 'pill-running' if o.status == 'paid' else 'pill-cancelled' }}">{{ o.status }}</span></td>
+          <td class="mono small">{{ o.utr or '—' }}</td>
+          <td class="small">{{ o.created_at }}</td>
+          <td class="small">{{ o.paid_at or '—' }}</td>
+          {% if actions %}
+          <td>
+            {% if o.status != 'paid' %}
+              <form method="post" action="{{ url_for('admin_order_mark_paid', order_id=o.id) }}" class="inline-form"
+                    data-confirm="Mark order #{{ o.id }} paid and activate the plan?">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <input class="in" name="utr" placeholder="UTR" style="width:96px;padding:5px 7px;font-size:12px">
+                <button class="btn sm" type="submit">✓ Paid</button>
+              </form>
+            {% endif %}
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="hint">{{ empty }}</p>{% endif %}
+{% endmacro %}
+
+{% block panel %}
+<section class="card" style="margin-bottom:18px">
+  <div class="cardHead"><h3>✅ Confirmed payments</h3><span class="sp"></span>
+    <span class="chip pill-running">{{ paid|length }}</span>
+    <a class="btn sm ghost" href="{{ url_for('admin_pool') }}">ID Pool</a>
+  </div>
+  {{ order_table(paid, 'No confirmed payments yet.') }}
+</section>
+
+<section class="card" style="margin-bottom:18px">
+  <div class="cardHead"><h3>⌛ Pending / Expired QR</h3><span class="sp"></span>
+    <span class="chip">{{ pending|length }}</span>
+  </div>
+  <p class="hint" style="margin:0 0 10px">These payments are not confirmed. If the user has a UTR, resolve it from Support tickets.</p>
+  {{ order_table(pending, 'Nothing pending - all clear.', actions=true) }}
+</section>
+
+<section class="card">
+  <div class="cardHead"><h3>🎫 Plans (entitlements)</h3><span class="sp"></span><span class="chip">{{ ents|length }}</span></div>
+  {% if ents %}
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>#</th><th>User</th><th>Plan</th><th>Status</th><th>Target</th><th>Started</th><th>Completed</th></tr></thead>
+      <tbody>
+        {% for e in ents %}
+        <tr>
+          <td class="mono">{{ e.id }}</td>
+          <td>@{{ e.username or 'deleted' }}</td>
+          <td><span class="chip">{{ 'Green + Likes' if e.has_like else 'Green Name' }}</span></td>
+          <td><span class="chip {{ 'pill-running' if e.status == 'active' else '' }}">{{ e.status }}</span></td>
+          <td>{{ '{:,}'.format(e.target_points) }}</td>
+          <td class="small">{{ e.started_at }}</td>
+          <td class="small">{{ e.completed_at or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="hint">No plans yet.</p>{% endif %}
+</section>
+{% endblock %}

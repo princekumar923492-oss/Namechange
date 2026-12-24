@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% block title %}Activity - Admin - STAR CRAFTS{% endblock %}
+{% block crumb %}Activity{% endblock %}
+
+{% block panel %}
+<section class="card">
+  <div class="cardHead" style="flex-wrap:wrap;gap:10px">
+    <form method="get" action="{{ url_for('admin_logs') }}" style="display:flex;gap:8px;align-items:center">
+      <input class="in" type="search" name="q" value="{{ query }}" placeholder="Search actor, action or detail…" style="min-width:240px">
+      <button class="btn sm ghost" type="submit">Search</button>
+    </form>
+    <span class="sp"></span>
+    <form method="post" action="{{ url_for('admin_logs_clear') }}" data-confirm="Clear the whole activity log?">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button class="btn sm danger" type="submit">Clear log</button>
+    </form>
+  </div>
+
+  {% if logs %}
+    <div class="tblwrap">
+      <table>
+        <thead><tr><th style="white-space:nowrap">Time</th><th>Actor</th><th>Action</th><th>Detail</th></tr></thead>
+        <tbody>
+          {% for log in logs %}
+            <tr>
+              <td class="mut small" style="white-space:nowrap">{{ log.created_at|dt }}</td>
+              <td><strong>{{ log.actor_name }}</strong></td>
+              <td><span class="chip">{{ log.action }}</span></td>
+              <td class="mut small">{{ log.detail or '—' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "_pagination.html" %}
+  {% else %}
+    <p class="mut" style="margin:14px 0 0">No activity matches this filter.</p>
+  {% endif %}
+</section>
+{% endblock %}

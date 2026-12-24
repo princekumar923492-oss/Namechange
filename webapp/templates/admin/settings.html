@@ -1,0 +1,179 @@
+{% extends "admin/base.html" %}
+{% block title %}Settings - Admin - STAR CRAFTS{% endblock %}
+{% block crumb %}Settings{% endblock %}
+
+{% block panel %}
+<form method="post" action="{{ url_for('admin_settings') }}">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="dash-grid">
+    <div class="dash-main">
+      <section class="card">
+        <div class="cardHead"><h3>🌐 General</h3></div>
+        <div>
+          <label class="f" for="site_name">Site name</label>
+          <input class="in" id="site_name" name="site_name" value="{{ site.site_name }}" maxlength="40">
+          <div class="hint" style="margin-top:6px">Shown in the navbar, page titles and admin brand.</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="cardHead"><h3>🔐 Access &amp; limits</h3></div>
+
+        <label style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer">
+          <span style="flex:1">
+            <strong>Registration open</strong><br>
+            <small class="mut">Allow new users to create accounts.</small>
+          </span>
+          <input type="checkbox" name="registration_open" {{ 'checked' if site.registration_open == '1' }}>
+        </label>
+
+        <label style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer">
+          <span style="flex:1">
+            <strong>Maintenance mode</strong><br>
+            <small class="mut">Only admins can browse the site while on.</small>
+          </span>
+          <input type="checkbox" name="maintenance_mode" {{ 'checked' if site.maintenance_mode == '1' }}>
+        </label>
+      </section>
+
+      <section class="card">
+        <div class="cardHead"><h3>🎮 Workshop Like API</h3></div>
+        <div>
+          <label class="f" for="like_api_url">Like API URL</label>
+          <input class="in mono" id="like_api_url" name="like_api_url"
+                 value="{{ site.like_api_url }}"
+                 placeholder="https://clientbp.freefireind.in/SendWorkshopLike">
+        </div>
+        <div class="hint" style="margin-top:6px">Leave empty = likes off. Paste a working URL and save. Bots of the Green Name with Likes plan send likes (admins always do).</div>
+      </section>
+
+      <section class="card">
+        <div class="cardHead"><h3>💳 FamPay Payment Gateway</h3></div>
+        <div style="margin-bottom:14px">
+          <label class="f" for="fampay_api_key">API Key</label>
+          <input class="in mono" id="fampay_api_key" name="fampay_api_key" type="password"
+                 autocomplete="new-password"
+                 value="" placeholder="{{ site.fampay_api_key[:4] ~ '••••••••' ~ site.fampay_api_key[-4:] if site.fampay_api_key else 'fam_...' }}">
+          <div class="hint" style="margin-top:6px">Leave empty to keep the old key. The key is stored only in the server database.</div>
+        </div>
+        <div class="form-grid-3">
+          <div>
+            <label class="f" for="fampay_base_url">Gateway base URL</label>
+            <input class="in mono" id="fampay_base_url" name="fampay_base_url" value="{{ site.fampay_base_url }}" placeholder="https://famgateway.in">
+          </div>
+          <div>
+            <label class="f" for="public_base_url">Public site URL</label>
+            <input class="in mono" id="public_base_url" name="public_base_url" value="{{ site.public_base_url }}" placeholder="https://your-site.com">
+          </div>
+          <div>
+            <label class="f" for="fampay_qr_minutes">QR valid (minutes)</label>
+            <input class="in" id="fampay_qr_minutes" name="fampay_qr_minutes" type="number" min="1" max="120" value="{{ site.fampay_qr_minutes }}">
+          </div>
+        </div>
+        <div class="hint" style="margin-top:8px">Webhook URL (set this in the gateway dashboard): <span class="mono">{{ site.public_base_url ~ '/webhook/famgateway' if site.public_base_url else '/webhook/famgateway' }}</span></div>
+      </section>
+
+      <section class="card">
+        <div class="cardHead"><h3>🆔 ID Pool &amp; Points</h3></div>
+        <div class="form-grid-3">
+          <div>
+            <label class="f" for="pool_batch_size">IDs playing per group</label>
+            <input class="in" id="pool_batch_size" name="pool_batch_size" type="number" min="1" max="20000" value="{{ site.pool_batch_size }}">
+          </div>
+          <div>
+            <label class="f" for="pool_user_total">Total IDs per plan</label>
+            <input class="in" id="pool_user_total" name="pool_user_total" type="number" min="1" max="20000" value="{{ site.pool_user_total }}">
+          </div>
+          <div>
+            <label class="f" for="rotation_hours">Rotation (hours)</label>
+            <input class="in" id="rotation_hours" name="rotation_hours" type="number" min="1" max="24" value="{{ site.rotation_hours }}">
+          </div>
+        </div>
+        <div class="form-grid-3" style="margin-top:12px">
+          <div>
+            <label class="f" for="pool_refill_threshold">Refill threshold</label>
+            <input class="in" id="pool_refill_threshold" name="pool_refill_threshold" type="number" min="0" max="20000" value="{{ site.pool_refill_threshold }}">
+          </div>
+          <div>
+            <label class="f" for="points_target">Points target</label>
+            <input class="in" id="points_target" name="points_target" type="number" min="1" value="{{ site.points_target }}">
+          </div>
+        </div>
+        <div class="form-grid-3" style="margin-top:12px">
+          <div>
+            <label class="f" for="plan_normal_price">Normal plan ₹</label>
+            <input class="in" id="plan_normal_price" name="plan_normal_price" type="number" min="1" value="{{ site.plan_normal_price }}">
+          </div>
+          <div>
+            <label class="f" for="plan_like_price">Like plan ₹</label>
+            <input class="in" id="plan_like_price" name="plan_like_price" type="number" min="1" value="{{ site.plan_like_price }}">
+          </div>
+          <div>
+            <label class="f" for="plan_upgrade_price">Likes upgrade ₹</label>
+            <input class="in" id="plan_upgrade_price" name="plan_upgrade_price" type="number" min="1" value="{{ site.plan_upgrade_price }}">
+          </div>
+          <div>
+            <label class="f" for="id_check_api_url">ID check API URL</label>
+            <input class="in mono" id="id_check_api_url" name="id_check_api_url" value="{{ site.id_check_api_url }}" placeholder="https://.../api/public/token">
+          </div>
+          <div>
+            <label class="f" for="id_check_interval_hours">Auto check (hours)</label>
+            <input class="in" id="id_check_interval_hours" name="id_check_interval_hours" type="number" min="1" max="168" value="{{ site.id_check_interval_hours }}">
+          </div>
+        </div>
+        <div class="hint" style="margin-top:8px">The ID check API is called with <span class="mono">?uid=...&amp;password=...</span> to verify the JWT. Upload bulk IDs from the <a href="{{ url_for('admin_pool') }}">ID Pool</a> page.</div>
+      </section>
+
+      <section class="card">
+        <div class="cardHead"><h3>🤖 Telegram Backup Bot</h3><span class="sp"></span>
+          <a class="btn sm ghost" href="{{ url_for('admin_backup') }}">Backup page</a>
+        </div>
+        <div style="margin-bottom:12px">
+          <label class="f" for="tg_bot_token">Bot token</label>
+          <input class="in mono" id="tg_bot_token" name="tg_bot_token" type="password"
+                 autocomplete="new-password" value=""
+                 placeholder="{{ site.tg_bot_token[:6] ~ '••••••' ~ site.tg_bot_token[-4:] if site.tg_bot_token else '8909190451:AAF...' }}">
+          <div class="hint" style="margin-top:6px">Leave empty to keep the old token. You can change it any time.</div>
+        </div>
+        <div class="form-grid-3">
+          <div>
+            <label class="f" for="tg_admin_chat_id">Admin chat ID</label>
+            <input class="in mono" id="tg_admin_chat_id" name="tg_admin_chat_id" value="{{ site.tg_admin_chat_id }}" placeholder="7136653276">
+          </div>
+          <div>
+            <label class="f" for="tg_extra_backup_chat_ids">Extra backup chat IDs</label>
+            <input class="in mono" id="tg_extra_backup_chat_ids" name="tg_extra_backup_chat_ids" value="{{ site.tg_extra_backup_chat_ids }}" placeholder="5764832630,-1005857271986">
+            <div class="hint" style="margin-top:6px">Comma separated - 2nd admin + group.</div>
+          </div>
+          <div>
+            <label class="f" for="backup_interval_hours">Auto backup (hours)</label>
+            <input class="in" id="backup_interval_hours" name="backup_interval_hours" type="number" min="1" max="168" value="{{ site.backup_interval_hours }}">
+          </div>
+        </div>
+        <div class="form-grid-3" style="margin-top:12px">
+          <div>
+            <label class="f" for="tutorial_video_url">Guide video URL</label>
+            <input class="in mono" id="tutorial_video_url" name="tutorial_video_url" value="{{ site.tutorial_video_url }}" placeholder="https://youtu.be/...">
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:12px;padding:12px 0 0;cursor:pointer">
+          <span style="flex:1">
+            <strong>Auto backup on</strong><br>
+            <small class="mut">Backup to the admin's Telegram every {{ site.backup_interval_hours }} hours.</small>
+          </span>
+          <input type="hidden" name="backup_enabled_present" value="1">
+          <input type="checkbox" name="backup_enabled" {{ 'checked' if site.backup_enabled == '1' }}>
+        </label>
+      </section>
+    </div>
+
+    <aside class="dash-side">
+      <section class="card">
+        <div class="cardHead"><h3>💾 Save</h3></div>
+        <button class="btn" style="width:100%" type="submit">Save settings</button>
+        <p class="hint" style="margin:10px 0 0">Changes apply immediately across the site.</p>
+      </section>
+    </aside>
+  </div>
+</form>
+{% endblock %}

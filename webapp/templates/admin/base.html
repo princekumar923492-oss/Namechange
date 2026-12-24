@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Admin - {{ site.site_name }}{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}?v={{ asset_version }}">
+{% endblock %}
+
+{% block body %}
+{% set path = request.path %}
+<header class="ffTop">
+  {% include "_logo.html" %}
+  <div class="ffTopRight">
+    <span class="livePill"><span class="dot"></span>ADMIN</span>
+    <a class="ffTopLink hideMobile" href="{{ url_for('home') }}">🏠 Home</a>
+    <span class="ffUser">
+      <span class="ffAvatar">{{ current_user.username[:1]|upper }}</span>
+      <span class="ffUserMeta"><b>{{ current_user.username }}</b><small>Administrator</small></span>
+    </span>
+    <form method="post" action="{{ url_for('logout') }}" class="inline-form">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button class="btn sm danger" type="submit">🚪 Sign out</button>
+    </form>
+  </div>
+</header>
+
+<div class="ffLayout">
+  <aside class="ffSide">
+    <a href="{{ url_for('admin_overview') }}" class="ffNavItem {{ 'active' if path == '/admin' }}"><span>⚡</span> Dashboard</a>
+    <a href="{{ url_for('admin_users') }}" class="ffNavItem {{ 'active' if path.startswith('/admin/users') }}"><span>👥</span> Users
+      {% if admin_counts.pending_users %}<span class="ffNavBadge">{{ admin_counts.pending_users }}</span>{% endif %}
+    </a>
+    <a href="{{ url_for('admin_submissions') }}" class="ffNavItem {{ 'active' if path.startswith('/admin/submissions') }}"><span>🗺</span> Map codes
+      {% if admin_counts.open_subs %}<span class="ffNavBadge">{{ admin_counts.open_subs }}</span>{% endif %}
+    </a>
+    <a href="{{ url_for('admin_pool') }}" class="ffNavItem {{ 'active' if path.startswith('/admin/pool') }}"><span>🆔</span> ID Pool</a>
+    <a href="{{ url_for('admin_orders') }}" class="ffNavItem {{ 'active' if path.startswith('/admin/orders') }}"><span>💳</span> Orders</a>
+    <a href="{{ url_for('admin_backup') }}" class="ffNavItem {{ 'active' if path.startswith('/admin/backup') }}"><span>💾</span> Backup</a>
+    <a href="{{ url_for('admin_tickets') }}" class="ffNavItem {{ 'active' if path.startswith('/admin/tickets') }}"><span>🛟</span> Support</a>
+    <a href="{{ url_for('admin_admins') }}" class="ffNavItem {{ 'active' if path.startswith('/admin/admins') }}"><span>🛡</span> Admins</a>
+    <a href="{{ url_for('admin_logs') }}" class="ffNavItem {{ 'active' if path.startswith('/admin/logs') }}"><span>📜</span> Activity</a>
+    <a href="{{ url_for('admin_settings') }}" class="ffNavItem {{ 'active' if path.startswith('/admin/settings') }}"><span>⚙️</span> Settings</a>
+  </aside>
+
+  <div class="adminShell ffAdminMain">
+    <div class="topbar">
+      <h2>{% block crumb %}Admin{% endblock %}</h2>
+      <span class="sp"></span>
+      <a class="btn sm ghost" href="{{ url_for('dashboard') }}">📊 My dashboard</a>
+    </div>
+    {% block panel %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "admin/base.html" %}
+{% block title %}ID Pool - Admin - STAR CRAFTS{% endblock %}
+{% block crumb %}ID Pool{% endblock %}
+
+{% block panel %}
+<div class="bot-stats statsrow" style="margin-bottom:18px">
+  <div class="stat"><div class="n">{{ stats.total }}</div><div class="l">Pool total</div></div>
+  <div class="stat"><div class="n stat-online">{{ stats.available }}</div><div class="l">Available</div></div>
+  <div class="stat"><div class="n">{{ stats.assigned }}</div><div class="l">Assigned</div></div>
+  <div class="stat"><div class="n stat-banned">{{ stats.banned }}</div><div class="l">Banned</div></div>
+  <div class="stat"><div class="n">{{ stats.invalid }}</div><div class="l">Invalid</div></div>
+</div>
+
+<div class="dash-grid">
+  <div class="dash-main">
+    <section class="card">
+      <div class="cardHead"><h3>📥 Bulk IDs (shared pool)</h3><span class="sp"></span>
+        <span class="chip">{{ total }} total · {{ batch }} per {{ rotation }}h</span>
+      </div>
+      <form method="post" action="{{ url_for('admin_pool') }}" enctype="multipart/form-data" class="stack-form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div>
+          <label class="f">📂 File</label>
+          <label class="file-drop">
+            <input type="file" name="accounts_file" accept=".json,.txt,application/json,text/plain">
+            <span class="file-drop-text">JSON ya TXT - lines: <span class="mono">uid password</span></span>
+          </label>
+        </div>
+        <div>
+          <label class="f" for="accounts_json">✍️ Or paste here</label>
+          <textarea class="in mono" id="accounts_json" name="accounts_json" rows="6" spellcheck="false"
+                    placeholder='[{"uid": "1234567890", "password": "pass"}]&#10;ya har line: 1234567890 pass'></textarea>
+        </div>
+        <div class="rowbtns">
+          <button class="btn" type="submit">💾 Add to pool</button>
+          <span class="hint">Duplicate IDs are skipped.</span>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="cardHead"><h3>✅ Active plan users</h3><span class="sp"></span>
+        <span class="chip">{{ rows|length }} active</span>
+      </div>
+      {% if rows %}
+      <div class="tblwrap">
+        <table>
+          <thead><tr><th>User</th><th>Plan</th><th>Live IDs</th><th>Group</th><th>Banned</th><th>Points</th><th></th></tr></thead>
+          <tbody>
+            {% for r in rows %}
+            <tr>
+              <td><a href="{{ url_for('admin_user_detail', user_id=r.ent.user_id) }}">@{{ r.ent.username }}</a></td>
+              <td><span class="chip">{{ 'Green + Likes' if r.ent.has_like else 'Green Name' }}</span></td>
+              <td>{{ r.counts.live }} / {{ total }}</td>
+              <td>{{ r.group + 1 }}/{{ r.groups }}</td>
+              <td class="stat-banned">{{ r.counts.banned }}</td>
+              <td>{{ '{:,}'.format(r.points) }} / {{ '{:,}'.format(r.ent.target_points) }}</td>
+              <td>
+                <form method="post" action="{{ url_for('admin_user_refill', user_id=r.ent.user_id) }}" class="inline-form">
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  <button class="btn sm ghost" type="submit">♻ Refill</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <p class="hint">No active plans yet. They appear here once a user buys one.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <div class="cardHead"><h3>🔎 ID check (JWT API)</h3><span class="sp"></span>
+        {% if check.running %}
+          <span class="chip pill-running">Running</span>
+        {% else %}
+          <span class="chip">Idle</span>
+        {% endif %}
+      </div>
+      <p class="hint" style="margin:0 0 12px">Verifies unchecked IDs through the JWT API (6 in parallel). The result is saved per ID in the pool.</p>
+      <div class="kv"><span>Checked</span><strong>{{ stats.checked }} / {{ stats.total }}</strong></div>
+      {% if check.running or check.total %}
+        <div class="kv"><span>This run</span><strong>{{ check.done }} / {{ check.total }} · OK {{ check.ok }} · Fail {{ check.failed }}</strong></div>
+      {% endif %}
+      {% if check.error %}<div class="hint stat-banned">{{ check.error }}</div>{% endif %}
+      <form method="post" action="{{ url_for('admin_pool_check') }}" style="margin-top:12px">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn" type="submit" {{ 'disabled' if check.running or not stats.unchecked }}>
+          🔎 Check unchecked IDs ({{ stats.unchecked }})
+        </button>
+      </form>
+    </section>
+  </div>
+
+  <aside class="dash-side">
+    <section class="card">
+      <div class="cardHead"><h3>💰 Orders</h3></div>
+      <div class="kv"><span>Paid orders</span><strong>{{ paid_orders.n }}</strong></div>
+      <div class="kv"><span>Revenue</span><strong>₹{{ paid_orders.total|int }}</strong></div>
+      <a class="btn sm ghost" style="width:100%;margin-top:12px" href="{{ url_for('admin_orders') }}">View all orders</a>
+    </section>
+    <section class="card">
+      <div class="cardHead"><h3>ℹ️ How the pool works</h3></div>
+      <p class="hint" style="margin:0">A plan user holds {{ total }} IDs from this pool - {{ batch }} play and rotate every {{ rotation }} hours. Banned IDs are auto-refilled from the pool (monitor every 60s) and only that user's IDs return to the pool once their 60k points are complete.</p>
+    </section>
+  </aside>
+</div>
+
+{% if check.running %}
+<script>
+(function () {
+  var url = "{{ url_for('admin_pool_check_status') }}";
+  var timer = setInterval(async function () {
+    try {
+      var r = await fetch(url, {headers: {"Accept": "application/json"}});
+      var d = await r.json();
+      if (!d.running) { clearInterval(timer); window.location.reload(); }
+    } catch (e) {}
+  }, 3000);
+})();
+</script>
+{% endif %}
+{% endblock %}
