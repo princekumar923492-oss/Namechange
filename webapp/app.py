@@ -44,7 +44,7 @@ os.environ.setdefault("XNF_EMBEDDED_CAPACITY", "50")
 # ─────────────────────────────────────────────────────────────────────
 
 BASE_DIR = Path(__file__).resolve().parent
-INSTANCE_DIR = BASE_DIR / "instance"
+INSTANCE_DIR = Path(os.environ.get("XNF_INSTANCE_DIR", str(BASE_DIR / "instance"))).resolve()
 DB_PATH = INSTANCE_DIR / "xnfcrafts.db"
 
 
