@@ -1,0 +1,6 @@
+flask>=3.0
+requests>=2.31
+pycryptodome>=3.19
+PySocks>=1.7.1
+redis>=5.0
+segno>=1.5
